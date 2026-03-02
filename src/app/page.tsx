@@ -1,7 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Sparkles, Briefcase, Users, Home, GraduationCap, ArrowRight, Zap, MessageCircle, Globe } from "lucide-react";
+import { Sparkles, Briefcase, Users, Home, GraduationCap, ArrowRight, Zap, MessageCircle, Globe, LucideIcon } from "lucide-react";
+import { ENVIRONMENT_CONFIGS } from "@/types";
+
+const iconMap: Record<string, LucideIcon> = { Briefcase, Users, Home, GraduationCap };
 
 export default function LandingPage() {
   const router = useRouter();
@@ -44,50 +47,28 @@ export default function LandingPage() {
 
         {/* Feature cards */}
         <div className="mt-20 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            {
-              icon: Briefcase,
-              title: "Work",
-              desc: "Industry news, market moves, and leadership insights",
-              color: "#3B82F6",
-            },
-            {
-              icon: Users,
-              title: "Social",
-              desc: "Trending topics, pop culture, and viral moments",
-              color: "#8B5CF6",
-            },
-            {
-              icon: Home,
-              title: "Family",
-              desc: "Health, lifestyle, and stories that matter at home",
-              color: "#10B981",
-            },
-            {
-              icon: GraduationCap,
-              title: "School",
-              desc: "Academic trends, campus culture, and study tips",
-              color: "#F59E0B",
-            },
-          ].map((env) => (
-            <div
-              key={env.title}
-              className="group rounded-xl border border-zinc-200 bg-white p-6 transition-all hover:border-zinc-300 hover:shadow-lg dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:hover:border-zinc-600"
-            >
+          {ENVIRONMENT_CONFIGS.map((config) => {
+            const Icon = iconMap[config.icon];
+            return (
               <div
-                className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
-                style={{ backgroundColor: env.color + "15" }}
+                key={config.id}
+                className="group rounded-xl border border-zinc-200 bg-white p-6 transition-all hover:border-zinc-300 hover:shadow-lg dark:border-zinc-700/50 dark:bg-zinc-800/50 dark:hover:border-zinc-600"
               >
-                <env.icon size={20} style={{ color: env.color }} />
+                <div
+                  className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
+                  style={{ backgroundColor: config.color + "15" }}
+                >
+                  {Icon && <Icon size={20} style={{ color: config.color }} />}
+                </div>
+                <h3 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+                  {config.label}
+                </h3>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  {config.description}
+                </p>
               </div>
-              <h3 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
-                {env.title}
-              </h3>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">
-                {env.desc}
-              </p>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         {/* How it works */}

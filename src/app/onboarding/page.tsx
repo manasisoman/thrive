@@ -19,16 +19,13 @@ const iconMap = { Briefcase, Users, Home, GraduationCap };
 export default function OnboardingPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [selectedEnvs, setSelectedEnvs] = useState<Environment[]>([
-    "work",
-    "social",
-  ]);
-  const [interests, setInterests] = useState<Record<Environment, string[]>>({
-    work: [],
-    social: [],
-    family: [],
-    school: [],
-  });
+  const [selectedEnvs, setSelectedEnvs] = useState<Environment[]>([]);
+  const [interests, setInterests] = useState<Record<Environment, string[]>>(
+    ENVIRONMENT_CONFIGS.reduce(
+      (acc, config) => ({ ...acc, [config.id]: [...config.defaultInterests] }),
+      {} as Record<Environment, string[]>
+    )
+  );
 
   const toggleEnv = (env: Environment) => {
     setSelectedEnvs((prev) =>

@@ -12,7 +12,11 @@ import {
   Newspaper,
   TrendingUp,
   Clock,
+  AlertCircle,
+  Settings,
+  Sparkles,
 } from "lucide-react";
+import Link from "next/link";
 
 interface FeedData {
   news: NewsItem[];
@@ -32,6 +36,8 @@ export default function DashboardPage() {
   const [digest, setDigest] = useState<DigestData | null>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [showToast, setShowToast] = useState(false);
+  const [showOnboardingBanner, setShowOnboardingBanner] = useState(false);
 
   const fetchFeed = useCallback(async (env: Environment) => {
     try {
@@ -56,9 +62,18 @@ export default function DashboardPage() {
     fetchFeed(environment);
   }, [environment, fetchFeed]);
 
-  const handleRefresh = () => {
+  useEffect(() => {
+    const prefs = localStorage.getItem("thrive-preferences");
+    if (!prefs) {
+      setShowOnboardingBanner(true);
+    }
+  }, []);
+
+  const handleRefresh = async () => {
     setRefreshing(true);
-    fetchFeed(environment);
+    await fetchFeed(environment);
+    setShowToast(true);
+    setTimeout(() => setShowToast(false), 3000);
   };
 
   const trendItems: NewsItem[] = (feed?.trends || []).map((t) => ({
@@ -87,7 +102,44 @@ export default function DashboardPage() {
     <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950">
       <Header />
 
+      {/* Feed updated toast */}
+      {showToast && (
+        <div className="fixed top-4 right-4 z-50 animate-fade-in rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white shadow-lg">
+          Feed updated!
+        </div>
+      )}
+
       <main className="mx-auto max-w-6xl px-4 py-6">
+        {/* Onboarding banner for new users */}
+        {showOnboardingBanner && (
+          <div className="mb-6 flex items-center justify-between rounded-xl border border-indigo-200 bg-indigo-50 p-4 dark:border-indigo-800 dark:bg-indigo-900/20">
+            <div className="flex items-center gap-3">
+              <Sparkles size={20} className="text-indigo-600 dark:text-indigo-400" />
+              <div>
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                  Personalize your feed
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  Complete onboarding to tailor Thrive to your interests.
+                </p>
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href="/onboarding"
+                className="rounded-full bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+              >
+                Get Started
+              </Link>
+              <button
+                onClick={() => setShowOnboardingBanner(false)}
+                className="text-xs text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+              >
+                Dismiss
+              </button>
+            </div>
+          </div>
+        )}
         {/* Top bar with tabs and refresh */}
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <EnvironmentTabs active={environment} onChange={setEnvironment} />
@@ -133,34 +185,62 @@ export default function DashboardPage() {
                   </h2>
                 </div>
                 <div className="stagger-children space-y-3">
-                  {feed?.news
-                    .sort((a, b) => b.relevanceScore - a.relevanceScore)
-                    .slice(0, 6)
-                    .map((item) => (
-                      <NewsCard key={item.id} item={item} />
-                    ))}
+                  {feed?.news && feed.news.length > 0 ? (
+                    feed.news
+                      .sort((a, b) => b.relevanceScore - a.relevanceScore)
+                      .slice(0, 6)
+                      .map((item) => (
+                        <NewsCard key={item.id} item={item} />
+                      ))
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 rounded-xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-700/50 dark:bg-zinc-800/50">
+                      <AlertCircle size={24} className="text-zinc-300 dark:text-zinc-600" />
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                        Nothing to show — try adjusting your interests
+                      </p>
+                      <Link
+                        href="/settings"
+                        className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                      >
+                        <Settings size={12} /> Go to Settings
+                      </Link>
+                    </div>
+                  )}
                 </div>
               </section>
 
               {/* Trending */}
-              {trendItems.length > 0 && (
-                <section>
-                  <div className="mb-3 flex items-center gap-2">
-                    <TrendingUp
-                      size={16}
-                      className="text-zinc-400 dark:text-zinc-500"
-                    />
-                    <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
-                      Trending Now
-                    </h2>
-                  </div>
-                  <div className="stagger-children space-y-3">
-                    {trendItems.map((item) => (
+              <section>
+                <div className="mb-3 flex items-center gap-2">
+                  <TrendingUp
+                    size={16}
+                    className="text-zinc-400 dark:text-zinc-500"
+                  />
+                  <h2 className="text-sm font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+                    Trending Now
+                  </h2>
+                </div>
+                <div className="stagger-children space-y-3">
+                  {trendItems.length > 0 ? (
+                    trendItems.map((item) => (
                       <NewsCard key={item.id} item={item} />
-                    ))}
-                  </div>
-                </section>
-              )}
+                    ))
+                  ) : (
+                    <div className="flex flex-col items-center gap-3 rounded-xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-700/50 dark:bg-zinc-800/50">
+                      <AlertCircle size={24} className="text-zinc-300 dark:text-zinc-600" />
+                      <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                        Nothing to show — try adjusting your interests
+                      </p>
+                      <Link
+                        href="/settings"
+                        className="flex items-center gap-1 text-xs font-medium text-indigo-600 hover:text-indigo-700 dark:text-indigo-400"
+                      >
+                        <Settings size={12} /> Go to Settings
+                      </Link>
+                    </div>
+                  )}
+                </div>
+              </section>
             </div>
 
             {/* Sidebar — 1 col */}
@@ -204,10 +284,6 @@ export default function DashboardPage() {
                     <span className="shrink-0">3.</span>
                     Click a stock to see its talking point — useful for
                     workplace small talk.
-                  </li>
-                  <li className="flex gap-2">
-                    <span className="shrink-0">4.</span>
-                    Save items to revisit later from your settings page.
                   </li>
                 </ul>
               </div>

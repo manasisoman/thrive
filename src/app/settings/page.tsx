@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import { Environment, ENVIRONMENT_CONFIGS } from "@/types";
 import Header from "@/components/Header";
 import {
@@ -12,6 +13,7 @@ import {
   Save,
   Key,
   Info,
+  ArrowRight,
 } from "lucide-react";
 
 const iconMap = { Briefcase, Users, Home, GraduationCap };
@@ -22,6 +24,7 @@ interface Preferences {
 }
 
 export default function SettingsPage() {
+  const router = useRouter();
   const [preferences, setPreferences] = useState<Preferences>({
     environments: ["work", "social", "family"],
     interests: { work: [], social: [], family: [], school: [] },
@@ -183,8 +186,9 @@ export default function SettingsPage() {
           <div className="mb-4 flex items-start gap-2 rounded-lg bg-blue-50 p-3 text-xs text-blue-700 dark:bg-blue-900/20 dark:text-blue-300">
             <Info size={14} className="mt-0.5 shrink-0" />
             <span>
-              Add API keys to get live data. Without keys, Thrive uses curated
-              demo content. Keys are stored locally in your browser.
+              API key support is coming soon. Entering keys here does not yet
+              affect live data — Thrive currently uses server-side configuration.
+              Keys are stored locally in your browser for future use.
             </span>
           </div>
           <div className="space-y-3">
@@ -232,24 +236,34 @@ export default function SettingsPage() {
         </section>
 
         {/* Save */}
-        <button
-          onClick={handleSave}
-          className={`flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-all ${
-            saved
-              ? "bg-green-500"
-              : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:shadow-lg"
-          }`}
-        >
-          {saved ? (
-            <>
-              <Check size={16} /> Saved!
-            </>
-          ) : (
-            <>
-              <Save size={16} /> Save Preferences
-            </>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleSave}
+            className={`flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white transition-all ${
+              saved
+                ? "bg-green-500"
+                : "bg-gradient-to-r from-indigo-600 to-purple-600 hover:shadow-lg"
+            }`}
+          >
+            {saved ? (
+              <>
+                <Check size={16} /> Saved!
+              </>
+            ) : (
+              <>
+                <Save size={16} /> Save Preferences
+              </>
+            )}
+          </button>
+          {saved && (
+            <button
+              onClick={() => router.push("/dashboard")}
+              className="flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-6 py-3 text-sm font-semibold text-indigo-600 transition-all hover:bg-indigo-50 dark:border-indigo-800 dark:bg-zinc-800 dark:text-indigo-400 dark:hover:bg-zinc-700"
+            >
+              Go to Dashboard <ArrowRight size={14} />
+            </button>
           )}
-        </button>
+        </div>
       </main>
     </div>
   );
