@@ -30,6 +30,7 @@ export default function SettingsPage() {
     interests: { work: [], social: [], family: [], school: [] },
   });
   const [saved, setSaved] = useState(false);
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(true);
   const [apiKeys, setApiKeys] = useState({
     newsApi: "",
     alphaVantage: "",
@@ -73,6 +74,7 @@ export default function SettingsPage() {
     localStorage.setItem("thrive-preferences", JSON.stringify(preferences));
     localStorage.setItem("thrive-api-keys", JSON.stringify(apiKeys));
     setSaved(true);
+    setHasUnsavedChanges(false);
     setTimeout(() => setSaved(false), 2000);
   };
 
@@ -255,7 +257,7 @@ export default function SettingsPage() {
               </>
             )}
           </button>
-          {saved && (
+          {!hasUnsavedChanges && (
             <button
               onClick={() => router.push("/dashboard")}
               className="flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-6 py-3 text-sm font-semibold text-indigo-600 transition-all hover:bg-indigo-50 dark:border-indigo-800 dark:bg-zinc-800 dark:text-indigo-400 dark:hover:bg-zinc-700"
